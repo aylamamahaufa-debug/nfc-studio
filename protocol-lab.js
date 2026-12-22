@@ -2,7 +2,7 @@
 // This module never connects to a card or sends commands.
 const HEX=/^[0-9a-f]+$/i;
 export function normalizeHex(input){
- const s=String(input||'').replace(/0x/gi,'').replace(/[\\s,:;-]/g,'');
+ const s=String(input||'').replace(/0x/gi,'').replace(/[\s,:;-]/g,'');
  if(!s) throw new Error('Masukkan data hexadecimal terlebih dahulu.');
  if(s.length%2) throw new Error('Jumlah digit hexadecimal harus genap.');
  if(!HEX.test(s)) throw new Error('Gunakan hanya karakter hexadecimal (0-9, A-F).');
