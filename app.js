@@ -23,6 +23,18 @@ let historyItems=JSON.parse(localStorage.getItem('nfc-studio-history')||'[]');
 function status(id,msg,kind=''){const el=$(id);el.textContent=msg;el.className='status '+kind}
 function log(action,detail){historyItems.unshift({action,detail,time:new Date().toLocaleString('id-ID')});historyItems=historyItems.slice(0,30);localStorage.setItem('nfc-studio-history',JSON.stringify(historyItems));renderHistory()}
 function renderHistory(){$('historyList').replaceChildren();if(!historyItems.length){$('historyList').textContent='Belum ada aktivitas.';return}for(const x of historyItems){const d=document.createElement('div');d.className='history-item';d.textContent=x.action+' — '+x.detail;const s=document.createElement('span');s.textContent=x.time;d.appendChild(s);$('historyList').appendChild(d)}}
+function classifyTechnologies(techs){
+ const names=(techs||[]).map(x=>String(x).split('.').pop());
+ const has=n=>names.includes(n); const out=[];
+ if(has('Ndef')||has('NdefFormatable'))out.push('Tag informasi/otomasi (NDEF)');
+ if(has('NfcV'))out.push('Industri/aset ISO 15693 (kandidat)');
+ if(has('NfcF'))out.push('FeliCa: transportasi/layanan (kandidat)');
+ if(has('IsoDep'))out.push('Smartcard ISO-DEP: identitas, pembayaran, atau akses (belum teridentifikasi)');
+ if(has('NfcA')||has('NfcB'))out.push('Kartu proximity ISO 14443-A/B (fungsi belum teridentifikasi)');
+ if(has('MifareClassic'))out.push('Keluarga MIFARE Classic (aplikasi belum teridentifikasi)');
+ if(has('MifareUltralight'))out.push('Keluarga MIFARE Ultralight/tag sederhana');
+ return out.length?out:['Teknologi belum cukup untuk klasifikasi fungsi'];
+}
 function showRecords(records){$('readResult').replaceChildren();for(const r of records){const box=document.createElement('div');box.className='record';const b=document.createElement('b');b.textContent=r.type||'NDEF record';const pre=document.createElement('pre');pre.textContent=r.value||r.payload||'(record kosong)';box.append(b,pre);$('readResult').appendChild(box)}}
 function decodeNativeRecord(r){if(r.text)return r.text;if(r.url)return r.url;if(r.payloadBase64){try{return atob(r.payloadBase64)}catch{}}return r.payloadHex||'Data record'}
 async function setupNative(){try{const s=await NativeNFC.isAvailable();$('support').textContent=s.available?'NFC Android native tersedia':'NFC tidak tersedia / nonaktif';$('support').style.color=s.available?'#66e0c2':'#ffb1bb';$('scanBtn').disabled=!s.available;$('writeBtn').disabled=!s.available;if(!s.available)status('readStatus',s.message||'Aktifkan NFC pada pengaturan Android.','bad')}catch(e){$('support').textContent='Native NFC tidak siap';$('scanBtn').disabled=true;$('writeBtn').disabled=true;status('readStatus','Bridge NFC belum tersedia pada APK ini. Perbarui aplikasi ke build terbaru.','bad')}}
@@ -40,7 +52,7 @@ if(Capacitor.isNativePlatform()){
      ekkt.className='status '+(event.isoDep?'good':'');
    }
    if(emoney){
-     emoney.textContent='Kartu terdeteksi: '+(event.id||'-')+'. Teknologi: '+techLabel+'. Saldo tidak dibaca; perlu integrasi resmi penerbit.';
+     emoney.textContent='Kartu terdeteksi: '+(event.id||'-')+'. Teknologi: '+techLabel+'\nKategori kandidat: '+classifyTechnologies(techs).join(' | ')+''. Saldo tidak dibaca; perlu integrasi resmi penerbit.';
    }
    showRecords(records);
    const meta=document.createElement('div');meta.className='record';
