@@ -12,7 +12,19 @@ async function setupNative(){try{const s=await NativeNFC.isAvailable();$('suppor
 function setupWeb(){const ok='NDEFReader'in window;$('support').textContent=ok?'Web NFC tersedia':'NFC tidak tersedia di browser';$('support').style.color=ok?'#66e0c2':'#ffb1bb';$('scanBtn').disabled=!ok;$('writeBtn').disabled=!ok;if(!ok)status('readStatus','Buka situs melalui Chrome Android dengan NFC aktif atau gunakan APK NFC Studio.','bad')}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.type;$('payloadLabel').textContent=mode==='url'?'Alamat URL':'Isi teks';$('payload').placeholder=mode==='url'?'https://contoh.com':'Masukkan teks yang ingin ditulis…'}));
 if(Capacitor.isNativePlatform()){
- NativeNFC.addListener('tagRead',event=>{const records=(event.records||[]).map(r=>({type:r.type||'NDEF',value:decodeNativeRecord(r)}));showRecords(records);status('readStatus','Tag berhasil dibaca. UID: '+(event.id||'tidak tersedia'),'good');log('Baca NFC',records.map(r=>r.type+': '+r.value).join(' | ').slice(0,180));$('scanBtn').disabled=false;$('stopBtn').disabled=true;nativeScan=false});
+ NativeNFC.addListener('tagRead',event=>{
+   const records=(event.records||[]).map(r=>({type:r.type||'NDEF',value:decodeNativeRecord(r)}));
+   showRecords(records);
+   const meta=document.createElement('div');meta.className='record';
+   const title=document.createElement('b');title.textContent='Informasi tag';
+   const detail=document.createElement('pre');
+   detail.textContent='UID: '+(event.id||'-')+'\\nTeknologi: '+((event.technologies||[]).join(', ')||'-')+'\\nNDEF: '+(event.ndefSupported?'Didukung':'Tidak didukung')+(event.formatable?' (belum diformat)':'')+(event.type?'\\nTipe: '+event.type:'')+(event.maxSize?'\\nKapasitas: '+event.maxSize+' byte':'')+(event.writable!==undefined?'\\nDapat ditulis: '+(event.writable?'Ya':'Tidak'):'');
+   meta.append(title,detail);$('readResult').prepend(meta);
+   const message=event.diagnostic||'Tag berhasil dipindai.';
+   status('readStatus',message+' UID: '+(event.id||'-'),event.ndefSupported?'good':'');
+   log('Inspeksi NFC',(event.id||'-')+' · '+((event.technologies||[]).join(', '))+' · '+message);
+   $('scanBtn').disabled=false;$('stopBtn').disabled=true;nativeScan=false;
+ });
  NativeNFC.addListener('tagWritten',event=>{status('writeStatus','Berhasil menulis NDEF ke tag NFC.','good');log('Tulis NFC',event.detail||'NDEF berhasil ditulis');$('writeBtn').disabled=false});
  NativeNFC.addListener('nfcError',event=>{status('readStatus',event.message||'Terjadi kesalahan NFC.','bad');status('writeStatus',event.message||'Terjadi kesalahan NFC.','bad');$('scanBtn').disabled=false;$('stopBtn').disabled=true;$('writeBtn').disabled=false;nativeScan=false});
  setupNative();
