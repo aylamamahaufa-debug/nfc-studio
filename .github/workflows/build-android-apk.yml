@@ -8,7 +8,7 @@ on:
       - 'index.html'
       - 'manifest.webmanifest'
       - 'sw.js'
-      - 'icon.svg'
+      - 'icon.svg'\n      - 'icon.jpg'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
