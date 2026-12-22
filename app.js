@@ -3,19 +3,19 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { CARD_CATEGORIES, TECH_INFO } from './card-catalog.js';
 import { analyzeApduLine, analyzeResponse, redactSensitiveHex } from './protocol-lab.js';
 const $ = id => document.getElementById(id);
-let selectedCategory=null;
+let selectedCategory=null, selectedCard=null;
 function setView(view){document.body.dataset.view=view;document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});}
 function selectCategory(category,mode='read'){
  selectedCategory=category;
  const symbol=category.icon||'⌁';
  if(mode==='read'){
-  $('readerTitle').textContent=category.name+' · Reader';
+  $('readerTitle').textContent=selectedCard+' · Reader';
   $('readerDescription').textContent=category.note;
-  $('readerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+category.name+'</b><small>Profil pemeriksaan dipilih · tempelkan kartu yang sesuai</small></div>';
-  $('scanVisual').querySelector('b').textContent='Siap memeriksa '+category.name;
+  $('readerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+selectedCard+'</b><small>'+category.name+' · profil pemeriksaan dipilih</small></div>';
+  $('scanVisual').querySelector('b').textContent='Siap memeriksa '+selectedCard;
   $('scanVisual').querySelector('small').textContent='Tekan Mulai membaca kartu, lalu tempelkan kartu ke bagian belakang ponsel.';
   setView('scan');
-  status('readStatus','Profil '+category.name+' aktif. Pemindaian belum dimulai. Tekan tombol untuk memulai.');
+  status('readStatus','Profil '+selectedCard+' aktif. Pemindaian belum dimulai. Tekan tombol untuk memulai.');
  }else{
   const allowed=['ndef','dev'].includes(category.id);
   $('writerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+category.name+'</b><small>'+(allowed?'Tag NDEF kompatibel saja · pastikan tag kosong/diizinkan':'Mode tulis tidak tersedia untuk kartu ini. Pilih tag NDEF umum atau kartu uji.')+'</small></div>';
@@ -30,12 +30,13 @@ function makeCategoryCard(c,mode){
  const top=document.createElement('div');top.className='category-top';
  const ico=document.createElement('span');ico.className='category-icon';ico.textContent=c.icon;
  const info=document.createElement('div');const name=document.createElement('div');name.className='category-name';name.textContent=c.name;const count=document.createElement('div');count.className='category-count';count.textContent=c.items.length+' jenis kartu';info.append(name,count);top.append(ico,info);
- const desc=document.createElement('p');desc.className='category-desc';desc.textContent=c.items.slice(0,3).join(' · ')+(c.items.length>3?' + lainnya':'');
+ const desc=document.createElement('p');desc.className='category-desc';desc.textContent=c.note;
+ const items=document.createElement('div');items.className='item-chips';
+ for(const item of c.items){const chip=document.createElement('button');chip.className='item-chip';chip.textContent=item;const canWrite=['ndef','dev'].includes(c.id);chip.disabled=mode==='writer'&&!canWrite;chip.addEventListener('click',()=>selectCategory(c,mode==='writer'?'write':'read',item));items.append(chip)}
  const actions=document.createElement('div');actions.className='category-actions';
- const read=document.createElement('button');read.className='read-action';read.textContent='⌁ Baca kartu';read.addEventListener('click',()=>selectCategory(c,'read'));actions.append(read);
- if(mode==='writer'){const write=document.createElement('button');write.textContent=['ndef','dev'].includes(c.id)?'✎ Pilih tag':'Tidak untuk ditulis';write.disabled=!['ndef','dev'].includes(c.id);write.addEventListener('click',()=>selectCategory(c,'write'));actions.append(write)}
- else {const details=document.createElement('button');details.textContent='Detail →';details.addEventListener('click',()=>selectCategory(c,'read'));actions.append(details)}
- card.append(top,desc,actions);return card;
+ if(mode!=='writer'){const read=document.createElement('button');read.className='read-action';read.textContent='⌁ Inspeksi kategori';read.addEventListener('click',()=>selectCategory(c,'read'));actions.append(read)}
+ else {const write=document.createElement('button');write.textContent=['ndef','dev'].includes(c.id)?'✎ Pilih tag NDEF':'Mode tulis tidak didukung';write.disabled=!['ndef','dev'].includes(c.id);write.addEventListener('click',()=>selectCategory(c,'write',c.items[0]));actions.append(write)}
+ card.append(top,desc,items,actions);return card;
 }
 function renderCategoryCards(filter=''){
  const q=filter.toLocaleLowerCase('id');
@@ -116,7 +117,7 @@ if(Capacitor.isNativePlatform()){
    +(event.felicaManufacturer?'\nFeliCa manufacturer: '+event.felicaManufacturer:'')+(event.atqa?'\nATQA: '+event.atqa:'')+(event.sak?'\nSAK: '+event.sak:'')+(event.applicationData?'\nNFC-B application data: '+event.applicationData:'')+(event.protocolInfo?'\nNFC-B protocol info: '+event.protocolInfo:'')+(event.dsfId?'\nNFC-V DSF ID: '+event.dsfId:'')+(event.afi?'\nNFC-V AFI: '+event.afi:'')+(event.historicalBytes?'\nISO-DEP historical bytes: '+event.historicalBytes:'')+(event.hiLayerResponse?'\nISO-DEP higher-layer response: '+event.hiLayerResponse:'')+(event.maxTransceiveLength?'\nISO-DEP max frame: '+event.maxTransceiveLength+' byte':'');
    meta.append(title,detail);$('readResult').prepend(meta);
    const message=event.diagnostic||'Tag berhasil dipindai.';
-   status('readStatus',(selectedCategory?'Profil '+selectedCategory.name+' · ':'')+message+' UID: '+(event.id||'-'),event.ndefSupported||event.isoDep?'good':'');
+   status('readStatus',(selectedCategory?'Profil '+(selectedCard||selectedCategory.name)+' · ':'')+message+' UID: '+(event.id||'-'),event.ndefSupported||event.isoDep?'good':'');
    log('Inspeksi NFC',(event.id||'-')+' · '+techLabel+' · '+message);
    $('scanBtn').disabled=false;$('stopBtn').disabled=true;nativeScan=false;
  });
