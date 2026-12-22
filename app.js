@@ -18,7 +18,10 @@ if(Capacitor.isNativePlatform()){
    const meta=document.createElement('div');meta.className='record';
    const title=document.createElement('b');title.textContent='Informasi tag';
    const detail=document.createElement('pre');
-   detail.textContent='UID: '+(event.id||'-')+'\nTeknologi: '+((event.technologies||[]).join(', ')||'-')+'\nNDEF: '+(event.ndefSupported?'Didukung':'Tidak didukung')+(event.formatable?' (belum diformat)':'')+(event.type?'\nTipe: '+event.type:'')+(event.maxSize?'\nKapasitas: '+event.maxSize+' byte':'')+(event.writable!==undefined?'\nDapat ditulis: '+(event.writable?'Ya':'Tidak'):'');
+   detail.textContent='UID: '+(event.id||'-')+'\nTeknologi: '+techLabel+'\nNDEF: '+(event.ndefSupported?'Didukung':'Tidak didukung')+(event.formatable?' (belum diformat)':'')+(event.type?'\nTipe: '+event.type:'')+(event.maxSize?'\nKapasitas: '+event.maxSize+' byte':'')+(event.writable!==undefined?'\nDapat ditulis: '+(event.writable?'Ya':'Tidak'):'')
+   +(event.mifareType!==undefined?'\nMIFARE type: '+event.mifareType+' · '+event.sectorCount+' sektor · '+event.blockCount+' blok · '+event.memorySize+' byte':'')
+   +(event.felicaSystemCode?'\nFeliCa system code: '+event.felicaSystemCode:'')
+   +(event.felicaManufacturer?'\nFeliCa manufacturer: '+event.felicaManufacturer:'');
    meta.append(title,detail);$('readResult').prepend(meta);
    const message=event.diagnostic||'Tag berhasil dipindai.';
    status('readStatus',message+' UID: '+(event.id||'-'),event.ndefSupported?'good':'');
