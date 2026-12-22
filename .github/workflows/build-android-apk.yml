@@ -14,7 +14,7 @@ on:
       - 'capacitor.config.json'
       - 'scripts/**'
       - 'app.js'
-      - 'android/**'
+      - 'native/**'
       - '.github/workflows/build-android-apk.yml'
 
 permissions:
@@ -54,8 +54,8 @@ jobs:
       - name: Install native NFC bridge sources
         run: |
           mkdir -p android/app/src/main/java/com/nfcstudio/app
-          cp android/NFCBridgePlugin.java android/app/src/main/java/com/nfcstudio/app/NFCBridgePlugin.java
-          cp android/MainActivity.java android/app/src/main/java/com/nfcstudio/app/MainActivity.java
+          cp native/NFCBridgePlugin.java android/app/src/main/java/com/nfcstudio/app/NFCBridgePlugin.java
+          cp native/MainActivity.java android/app/src/main/java/com/nfcstudio/app/MainActivity.java
 
       - name: Add NFC capability declaration
         shell: bash
