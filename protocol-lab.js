@@ -10,7 +10,7 @@ export function normalizeHex(input){
 }
 export function analyzeApduLine(line){
  const hex=normalizeHex(line);
- if(hex.length<10) return {hex,kind:'Fragmen / data terlalu pendek',detail:'APDU pendek atau fragmen trace; perlu konteks tambahan.'};
+ if(hex.length<8) return {hex,kind:'Fragmen / data terlalu pendek',detail:'APDU pendek atau fragmen trace; perlu konteks tambahan.'};
  const bytes=hex.match(/../g).map(x=>parseInt(x,16));
  const cla=bytes[0],ins=bytes[1],p1=bytes[2],p2=bytes[3];
  const names={0xA4:'SELECT',0xB0:'READ BINARY',0xB1:'READING BINARY (extended)',0xCA:'GET DATA',0xC0:'GET RESPONSE',0xD6:'UPDATE BINARY',0xDA:'PUT DATA',0x84:'GET CHALLENGE',0x82:'EXTERNAL AUTHENTICATE',0x88:'INTERNAL AUTHENTICATE'};
