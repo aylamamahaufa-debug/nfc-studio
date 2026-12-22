@@ -7,7 +7,7 @@ let selectedCategory=null, selectedCard=null;
 function setView(view){document.body.dataset.view=view;document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});}
 function selectCategory(category,mode='read',cardName=''){
  selectedCategory=category;selectedCard=cardName||category.items[0]||category.name;
- const symbol=category.icon||'⌁';
+ const symbol=({identity:'🪪',payment:'💳',transit:'🚆',access:'🔐',membership:'🎟️',ndef:'📡',industry:'🏭',health:'🩺',dev:'🧪'})[category.id]||category.icon||'📶';
  if(mode==='read'){
   $('readerTitle').textContent=selectedCard+' · Reader';
   $('readerDescription').textContent=category.note;
@@ -28,7 +28,7 @@ function makeCategoryCard(c,mode){
  const colors={identity:'#69a9ff',payment:'#f3c66b',transit:'#5bd6ca',access:'#a78bfa',membership:'#f08fb6',ndef:'#65e3b2',industry:'#79b5d9',health:'#ed9a8e',dev:'#a4b2c7'};
  const card=document.createElement('article');card.className='category-card';card.style.setProperty('--tile',colors[c.id]||'#69e7ca');
  const top=document.createElement('div');top.className='category-top';
- const ico=document.createElement('span');ico.className='category-icon';ico.textContent=c.icon;
+ const ico=document.createElement('span');ico.className='category-icon';ico.textContent=({identity:'🪪',payment:'💳',transit:'🚆',access:'🔐',membership:'🎟️',ndef:'📡',industry:'🏭',health:'🩺',dev:'🧪'})[c.id]||c.icon;
  const info=document.createElement('div');const name=document.createElement('div');name.className='category-name';name.textContent=c.name;const count=document.createElement('div');count.className='category-count';count.textContent=c.items.length+' jenis kartu';info.append(name,count);top.append(ico,info);
  const desc=document.createElement('p');desc.className='category-desc';desc.textContent=c.note;
  const items=document.createElement('div');items.className='item-chips';
