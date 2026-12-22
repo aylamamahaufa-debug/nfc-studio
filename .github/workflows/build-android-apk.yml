@@ -48,6 +48,16 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Generate Android launcher icons from supplied portrait
+        run: |
+          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $spec
+            mkdir -p "android/app/src/main/res/mipmap-$1"
+            convert icon.jpg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher.png"
+            convert icon.jpg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher_round.png"
+          done
+
+
       - name: Sync Android project
         run: npx cap sync android
 
