@@ -9,6 +9,8 @@ import android.util.Base64;
 import android.os.Bundle;
 import android.nfc.tech.Ndef;
 import android.nfc.tech.NdefFormatable;
+import android.nfc.tech.MifareClassic;
+import android.nfc.tech.NfcF;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.*;
 import org.json.JSONArray;
@@ -108,6 +110,18 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
         techs.put(tech.substring(tech.lastIndexOf('.') + 1));
       }
       result.put("technologies", techs);
+      MifareClassic mifare = MifareClassic.get(tag);
+      if (mifare != null) {
+        result.put("mifareType", mifare.getType());
+        result.put("sectorCount", mifare.getSectorCount());
+        result.put("blockCount", mifare.getBlockCount());
+        result.put("memorySize", mifare.getSize());
+      }
+      NfcF felica = NfcF.get(tag);
+      if (felica != null) {
+        result.put("felicaSystemCode", bytesToHex(felica.getSystemCode()));
+        result.put("felicaManufacturer", bytesToHex(felica.getManufacturer()));
+      }
 
       Ndef ndef = Ndef.get(tag);
       if (ndef == null) {
