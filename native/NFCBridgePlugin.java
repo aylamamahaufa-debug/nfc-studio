@@ -75,20 +75,14 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
 
   @Override public void onTagDiscovered(Tag tag) {
     String id = bytesToHex(tag.getId());
+    IsoDep isoDep = IsoDep.get(tag);
     try {
       if (pendingType != null) {
         NdefRecord record = pendingType.equals("url")
           ? NdefRecord.createUri(pendingText)
           : NdefRecord.createTextRecord("en", pendingText);
         NdefMessage message = new NdefMessage(new NdefRecord[]{record});
-        IsoDep isoDep = IsoDep.get(tag);
-      if (isoDep != null) {
-        result.put("isoDep", true);
-        result.put("maxTransceiveLength", isoDep.getMaxTransceiveLength());
-        result.put("extendedLengthApduSupported", isoDep.isExtendedLengthApduSupported());
-      }
-
-      Ndef ndef = Ndef.get(tag);
+        Ndef ndef = Ndef.get(tag);
         if (ndef != null) {
           ndef.connect();
           if (!ndef.isWritable()) throw new Exception("Tag terkunci dan tidak dapat ditulis.");
@@ -113,6 +107,11 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
 
       JSObject result = new JSObject();
       result.put("id", id);
+      if (isoDep != null) {
+        result.put("isoDep", true);
+        result.put("maxTransceiveLength", isoDep.getMaxTransceiveLength());
+        result.put("extendedLengthApduSupported", isoDep.isExtendedLengthApduSupported());
+      }
       JSONArray techs = new JSONArray();
       for (String tech : tag.getTechList()) {
         techs.put(tech.substring(tech.lastIndexOf('.') + 1));
