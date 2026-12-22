@@ -11,6 +11,9 @@ import android.nfc.tech.Ndef;
 import android.nfc.tech.NdefFormatable;
 import android.nfc.tech.MifareClassic;
 import android.nfc.tech.NfcF;
+import android.nfc.tech.NfcA;
+import android.nfc.tech.NfcB;
+import android.nfc.tech.NfcV;
 import android.nfc.tech.IsoDep;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.*;
@@ -111,6 +114,26 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
         result.put("isoDep", true);
         result.put("maxTransceiveLength", isoDep.getMaxTransceiveLength());
         result.put("extendedLengthApduSupported", isoDep.isExtendedLengthApduSupported());
+        result.put("historicalBytes", bytesToHex(isoDep.getHistoricalBytes()));
+        result.put("hiLayerResponse", bytesToHex(isoDep.getHiLayerResponse()));
+        result.put("isoDepTimeoutMs", isoDep.getTimeout());
+      }
+      NfcA nfcA = NfcA.get(tag);
+      if (nfcA != null) {
+        result.put("atqa", bytesToHex(nfcA.getAtqa()));
+        result.put("sak", String.format(Locale.US, "%02X", nfcA.getSak() & 0xFF));
+        result.put("nfcAMaxTransceiveLength", nfcA.getMaxTransceiveLength());
+      }
+      NfcB nfcB = NfcB.get(tag);
+      if (nfcB != null) {
+        result.put("applicationData", bytesToHex(nfcB.getApplicationData()));
+        result.put("protocolInfo", bytesToHex(nfcB.getProtocolInfo()));
+      }
+      NfcV nfcV = NfcV.get(tag);
+      if (nfcV != null) {
+        result.put("dsfId", String.format(Locale.US, "%02X", nfcV.getDsfId() & 0xFF));
+        result.put("afi", String.format(Locale.US, "%02X", nfcV.getAfi() & 0xFF));
+        result.put("nfcVMaxTransceiveLength", nfcV.getMaxTransceiveLength());
       }
       JSONArray techs = new JSONArray();
       for (String tech : tag.getTechList()) {
