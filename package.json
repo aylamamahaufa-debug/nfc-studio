@@ -1,0 +1,17 @@
+{
+  "name": "nfc-studio",
+  "version": "0.3.0",
+  "private": true,
+  "description": "NFC Studio web app and Android wrapper",
+  "scripts": {
+    "build:web": "node scripts/prepare-web.js",
+    "android:sync": "npm run build:web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}
