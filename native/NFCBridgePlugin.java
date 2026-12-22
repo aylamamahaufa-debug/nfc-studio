@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.nfc.tech.Ndef;
 import android.nfc.tech.NdefFormatable;
 import android.nfc.tech.MifareClassic;
+import android.nfc.tech.MifareUltralight;
 import android.nfc.tech.NfcF;
 import android.nfc.tech.NfcA;
 import android.nfc.tech.NfcB;
@@ -140,6 +141,11 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
         techs.put(tech.substring(tech.lastIndexOf('.') + 1));
       }
       result.put("technologies", techs);
+      MifareUltralight ultralight = MifareUltralight.get(tag);
+      if (ultralight != null) {
+        result.put("mifareUltralightType", ultralight.getType());
+        result.put("ultralightMaxTransceiveLength", ultralight.getMaxTransceiveLength());
+      }
       MifareClassic mifare = MifareClassic.get(tag);
       if (mifare != null) {
         result.put("mifareType", mifare.getType());
