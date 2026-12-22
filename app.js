@@ -1,4 +1,21 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+
+import { CARD_CATEGORIES, TECH_INFO } from './card-catalog.js';
+function renderCatalog(filter=''){
+ const root=$('catalogList'); if(!root)return; root.replaceChildren();
+ const q=filter.toLocaleLowerCase('id');
+ for(const c of CARD_CATEGORIES.filter(x=>(x.name+' '+x.items.join(' ')+' '+x.note).toLocaleLowerCase('id').includes(q))){
+  const card=document.createElement('article');card.className='catalog-item';
+  const h=document.createElement('h4');h.textContent=c.icon+'  '+c.name;
+  const ul=document.createElement('ul');for(const item of c.items){const li=document.createElement('li');li.textContent=item;ul.appendChild(li)}
+  const p=document.createElement('p');p.textContent=c.note;card.append(h,ul,p);root.appendChild(card);
+ }
+ if(!root.children.length){const p=document.createElement('p');p.className='small';p.textContent='Kategori tidak ditemukan.';root.appendChild(p)}
+}
+function renderTechCatalog(){const root=$('techCatalog');if(!root)return;root.replaceChildren();for(const t of TECH_INFO){const d=document.createElement('div');d.className='tech-item';const b=document.createElement('b');b.textContent=t.name+' · '+t.standard;const p=document.createElement('span');p.textContent=t.hint;d.append(b,p);root.appendChild(d)}}
+$('catalogSearch')?.addEventListener('input',e=>renderCatalog(e.target.value));
+renderCatalog();renderTechCatalog();
+
 const NativeNFC = registerPlugin('NFCBridge');
 const $ = id => document.getElementById(id);
 let mode='text', nativeScan=false, webReader=null;
