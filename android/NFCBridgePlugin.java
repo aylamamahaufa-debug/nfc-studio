@@ -115,7 +115,7 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
         records.put(item);
       }
       result.put("records", records);
-      notifyListeners("tagRead", JSObject.fromJSONObject(result));
+      notifyListeners("tagRead", result);
     } catch (Exception e) {
       JSObject error = new JSObject(); error.put("message", e.getMessage() == null ? "Operasi NFC gagal." : e.getMessage());
       notifyListeners("nfcError", error);
