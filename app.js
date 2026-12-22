@@ -19,7 +19,7 @@ function selectCategory(category,mode='read',cardName=''){
  }else{
   const allowed=['ndef','dev'].includes(category.id);
   $('writerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+selectedCard+'</b><small>'+(allowed?'Tag NDEF kompatibel saja · pastikan tag kosong/diizinkan':'Mode tulis tidak tersedia untuk kartu ini. Pilih tag NDEF umum atau kartu uji.')+'</small></div>';
-  $('writeBtn').disabled=!allowed;
+  $('writeBtn').disabled=!allowed||!nfcReady;
   status('writeStatus',allowed?'Mode tulis NDEF siap. Dekatkan tag kosong/yang kamu miliki.':'Kategori ini tidak mendukung penulisan NDEF generik. Untuk keamanan, penulisan dinonaktifkan.');
   setView('write');
  }
@@ -71,7 +71,7 @@ $('analyzeResponseBtn')?.addEventListener('click',()=>{
 
 
 const NativeNFC = registerPlugin('NFCBridge');
-let mode='text', nativeScan=false, webReader=null, scanTimeout=null;
+let mode='text', nativeScan=false, webReader=null, scanTimeout=null, nfcReady=false;
 let historyItems=JSON.parse(localStorage.getItem('nfc-studio-history')||'[]');
 function status(id,msg,kind=''){const el=$(id);if(!el)return;el.textContent=msg;el.className='status '+kind}
 function log(action,detail){historyItems.unshift({action,detail,time:new Date().toLocaleString('id-ID')});historyItems=historyItems.slice(0,30);localStorage.setItem('nfc-studio-history',JSON.stringify(historyItems));renderHistory()}
@@ -90,8 +90,8 @@ function classifyTechnologies(techs){
 }
 function showRecords(records){$('readResult').replaceChildren();for(const r of records){const box=document.createElement('div');box.className='record';const b=document.createElement('b');b.textContent=r.type||'NDEF record';const pre=document.createElement('pre');pre.textContent=r.value||r.payload||'(record kosong)';box.append(b,pre);$('readResult').appendChild(box)}}
 function decodeNativeRecord(r){if(r.text)return r.text;if(r.url)return r.url;if(r.payloadBase64){try{return atob(r.payloadBase64)}catch{}}return r.payloadHex||'Data record'}
-async function setupNative(){try{const s=await NativeNFC.isAvailable();const ready=!!s.available&&!!s.enabled;const writerAllowed=!selectedCategory||['ndef','dev'].includes(selectedCategory.id);$('support').textContent=!s.available?'Perangkat tanpa NFC':ready?'NFC Android aktif':'NFC terdeteksi · perlu diaktifkan';$('support').style.color=ready?'#66e0c2':'#ffb1bb';$('scanBtn').disabled=!ready;$('writeBtn').disabled=!ready||!writerAllowed;const dash=$('dashNfcStatus');if(dash)dash.textContent=ready?'Siap':s.available?'Nonaktif':'Tidak ada';if(!ready)status('readStatus',s.message||'Aktifkan NFC pada Pengaturan Android, lalu buka kembali menu Pemindai.','bad')}catch(e){$('support').textContent='Native NFC tidak siap';$('scanBtn').disabled=true;$('writeBtn').disabled=true;const dash=$('dashNfcStatus');if(dash)dash.textContent='Error';status('readStatus','Bridge NFC belum tersedia pada APK ini. Instal APK terbaru dan coba lagi.','bad')}}
-function setupWeb(){const ok='NDEFReader'in window;$('support').textContent=ok?'Web NFC tersedia':'NFC tidak tersedia di browser';$('support').style.color=ok?'#66e0c2':'#ffb1bb';$('scanBtn').disabled=!ok;$('writeBtn').disabled=!ok;const dash=$('dashNfcStatus');if(dash)dash.textContent=ok?'Web NFC':'Tidak tersedia';if(!ok)status('readStatus','Buka situs melalui Chrome Android dengan NFC aktif atau gunakan APK NFC Studio.','bad')}
+async function setupNative(){try{const s=await NativeNFC.isAvailable();const ready=!!s.available&&!!s.enabled;nfcReady=ready;const writerAllowed=!selectedCategory||['ndef','dev'].includes(selectedCategory.id);$('support').textContent=!s.available?'Perangkat tanpa NFC':ready?'NFC Android aktif':'NFC terdeteksi · perlu diaktifkan';$('support').style.color=ready?'#66e0c2':'#ffb1bb';$('scanBtn').disabled=!ready;$('writeBtn').disabled=!ready||!writerAllowed;const dash=$('dashNfcStatus');if(dash)dash.textContent=ready?'Siap':s.available?'Nonaktif':'Tidak ada';if(!ready)status('readStatus',s.message||'Aktifkan NFC pada Pengaturan Android, lalu buka kembali menu Pemindai.','bad')}catch(e){nfcReady=false;$('support').textContent='Native NFC tidak siap';$('scanBtn').disabled=true;$('writeBtn').disabled=true;const dash=$('dashNfcStatus');if(dash)dash.textContent='Error';status('readStatus','Bridge NFC belum tersedia pada APK ini. Instal APK terbaru dan coba lagi.','bad')}}
+function setupWeb(){const ok='NDEFReader'in window;nfcReady=ok;$('support').textContent=ok?'Web NFC tersedia':'NFC tidak tersedia di browser';$('support').style.color=ok?'#66e0c2':'#ffb1bb';$('scanBtn').disabled=!ok;$('writeBtn').disabled=!ok;const dash=$('dashNfcStatus');if(dash)dash.textContent=ok?'Web NFC':'Tidak tersedia';if(!ok)status('readStatus','Buka situs melalui Chrome Android dengan NFC aktif atau gunakan APK NFC Studio.','bad')}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.type;$('payloadLabel').textContent=mode==='url'?'Alamat URL':'Isi teks';$('payload').placeholder=mode==='url'?'https://contoh.com':'Masukkan teks yang ingin ditulis…'}));
 if(Capacitor.isNativePlatform()){
  NativeNFC.addListener('tagRead',event=>{
