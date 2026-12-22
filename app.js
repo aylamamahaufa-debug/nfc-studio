@@ -1,6 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 import { CARD_CATEGORIES, TECH_INFO } from './card-catalog.js';
+import { analyzeApduLine, analyzeResponse, redactSensitiveHex } from './protocol-lab.js';
+const $ = id => document.getElementById(id);
 function renderCatalog(filter=''){
  const root=$('catalogList'); if(!root)return; root.replaceChildren();
  const q=filter.toLocaleLowerCase('id');
@@ -17,7 +19,6 @@ $('catalogSearch')?.addEventListener('input',e=>renderCatalog(e.target.value));
 renderCatalog();renderTechCatalog();
 
 const NativeNFC = registerPlugin('NFCBridge');
-const $ = id => document.getElementById(id);
 let mode='text', nativeScan=false, webReader=null;
 let historyItems=JSON.parse(localStorage.getItem('nfc-studio-history')||'[]');
 function status(id,msg,kind=''){const el=$(id);el.textContent=msg;el.className='status '+kind}
