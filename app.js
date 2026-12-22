@@ -18,7 +18,7 @@ function selectCategory(category,mode='read'){
   status('readStatus','Profil '+selectedCard+' aktif. Pemindaian belum dimulai. Tekan tombol untuk memulai.');
  }else{
   const allowed=['ndef','dev'].includes(category.id);
-  $('writerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+category.name+'</b><small>'+(allowed?'Tag NDEF kompatibel saja · pastikan tag kosong/diizinkan':'Mode tulis tidak tersedia untuk kartu ini. Pilih tag NDEF umum atau kartu uji.')+'</small></div>';
+  $('writerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+selectedCard+'</b><small>'+(allowed?'Tag NDEF kompatibel saja · pastikan tag kosong/diizinkan':'Mode tulis tidak tersedia untuk kartu ini. Pilih tag NDEF umum atau kartu uji.')+'</small></div>';
   $('writeBtn').disabled=!allowed;
   status('writeStatus',allowed?'Mode tulis NDEF siap. Dekatkan tag kosong/yang kamu miliki.':'Kategori ini tidak mendukung penulisan NDEF generik. Untuk keamanan, penulisan dinonaktifkan.');
   setView('write');
