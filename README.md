@@ -17,7 +17,7 @@ Web NFC beroperasi pada record NDEF. Aplikasi ini tidak menyediakan akses mentah
 ## Deploy Cloudflare Pages
 1. Buka Cloudflare Dashboard → Workers & Pages → Create → Pages.
 2. Hubungkan akun GitHub dan pilih repository `nfc-studio`.
-3. Untuk proyek statis tanpa proses build: Build command kosong, Build output directory `/`.
+3. Untuk proyek statis tanpa proses build: Build command kosong, Build output directory `.`.
 4. Deploy. Pastikan situs memakai HTTPS.
 
 Lisensi: MIT.
