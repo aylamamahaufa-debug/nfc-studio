@@ -52,13 +52,13 @@ if(Capacitor.isNativePlatform()){
      ekkt.className='status '+(event.isoDep?'good':'');
    }
    if(emoney){
-     emoney.textContent='Kartu terdeteksi: '+(event.id||'-')+'. Teknologi: '+techLabel+'\nKategori kandidat: '+classifyTechnologies(techs).join(' | ')+''. Saldo tidak dibaca; perlu integrasi resmi penerbit.';
+     emoney.textContent='Kartu terdeteksi: '+(event.id||'-')+'. Teknologi: '+techLabel+'. Kandidat: '+classifyTechnologies(techs).join(' | ')+'. Saldo tidak dibaca; perlu integrasi resmi penerbit.';
    }
    showRecords(records);
    const meta=document.createElement('div');meta.className='record';
    const title=document.createElement('b');title.textContent='Informasi tag';
    const detail=document.createElement('pre');
-   detail.textContent='UID: '+(event.id||'-')+'\nTeknologi: '+techLabel+'\nNDEF: '+(event.ndefSupported?'Didukung':'Tidak didukung')+(event.formatable?' (belum diformat)':'')+(event.type?'\nTipe: '+event.type:'')+(event.maxSize?'\nKapasitas: '+event.maxSize+' byte':'')+(event.writable!==undefined?'\nDapat ditulis: '+(event.writable?'Ya':'Tidak'):'')
+   detail.textContent='UID: '+(event.id||'-')+'\nTeknologi: '+techLabel+'\nKategori kandidat: '+classifyTechnologies(techs).join(' | ')+'\nNDEF: '+(event.ndefSupported?'Didukung':'Tidak didukung')+(event.formatable?' (belum diformat)':'')+(event.type?'\nTipe: '+event.type:'')+(event.maxSize?'\nKapasitas: '+event.maxSize+' byte':'')+(event.writable!==undefined?'\nDapat ditulis: '+(event.writable?'Ya':'Tidak'):'')
    +(event.mifareType!==undefined?'\nMIFARE type: '+event.mifareType+' · '+event.sectorCount+' sektor · '+event.blockCount+' blok · '+event.memorySize+' byte':'')
    +(event.felicaSystemCode?'\nFeliCa system code: '+event.felicaSystemCode:'')
    +(event.felicaManufacturer?'\nFeliCa manufacturer: '+event.felicaManufacturer:'');
