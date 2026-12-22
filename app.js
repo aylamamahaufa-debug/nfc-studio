@@ -20,17 +20,17 @@ renderCatalog();renderTechCatalog();
 const traceInput=$('apduTrace'), responseInput=$('apduResponse'), labOutput=$('protocolLabOutput');
 $('analyzeApduBtn')?.addEventListener('click',()=>{
  try{
-  const lines=traceInput.value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+  const lines=traceInput.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(!lines.length)throw Error('Masukkan satu command APDU per baris.');
   labOutput.replaceChildren();
-  for(const line of lines){const r=analyzeApduLine(line);const d=document.createElement('div');d.className='record';const b=document.createElement('b');b.textContent=r.kind;const p=document.createElement('pre');p.textContent=r.detail+'\\nTrace: '+redactSensitiveHex(r.hex);d.append(b,p);labOutput.append(d)}
+  for(const line of lines){const r=analyzeApduLine(line);const d=document.createElement('div');d.className='record';const b=document.createElement('b');b.textContent=r.kind;const p=document.createElement('pre');p.textContent=r.detail+'\nTrace: '+redactSensitiveHex(r.hex);d.append(b,p);labOutput.append(d)}
   status('protocolLabStatus','Analisis pasif selesai. Perintah tidak dikirim ke kartu.','good');
  }catch(e){status('protocolLabStatus',e.message,'bad')}
 });
 $('analyzeResponseBtn')?.addEventListener('click',()=>{
  try{
   const r=analyzeResponse(responseInput.value);labOutput.replaceChildren();
-  const d=document.createElement('div');d.className='record';const b=document.createElement('b');b.textContent='Status word '+r.sw;const p=document.createElement('pre');p.textContent=r.meaning+'\\nRespons: '+redactSensitiveHex(r.hex);d.append(b,p);labOutput.append(d);
+  const d=document.createElement('div');d.className='record';const b=document.createElement('b');b.textContent='Status word '+r.sw;const p=document.createElement('pre');p.textContent=r.meaning+'\nRespons: '+redactSensitiveHex(r.hex);d.append(b,p);labOutput.append(d);
   status('protocolLabStatus','Respons dianalisis secara lokal.','good');
  }catch(e){status('protocolLabStatus',e.message,'bad')}
 });
