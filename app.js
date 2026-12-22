@@ -5,8 +5,8 @@ import { analyzeApduLine, analyzeResponse, redactSensitiveHex } from './protocol
 const $ = id => document.getElementById(id);
 let selectedCategory=null, selectedCard=null;
 function setView(view){document.body.dataset.view=view;document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});}
-function selectCategory(category,mode='read'){
- selectedCategory=category;
+function selectCategory(category,mode='read',cardName=''){
+ selectedCategory=category;selectedCard=cardName||category.items[0]||category.name;
  const symbol=category.icon||'⌁';
  if(mode==='read'){
   $('readerTitle').textContent=selectedCard+' · Reader';
