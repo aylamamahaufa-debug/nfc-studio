@@ -11,6 +11,7 @@ import android.nfc.tech.Ndef;
 import android.nfc.tech.NdefFormatable;
 import android.nfc.tech.MifareClassic;
 import android.nfc.tech.NfcF;
+import android.nfc.tech.IsoDep;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.*;
 import org.json.JSONArray;
@@ -80,7 +81,14 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
           ? NdefRecord.createUri(pendingText)
           : NdefRecord.createTextRecord("en", pendingText);
         NdefMessage message = new NdefMessage(new NdefRecord[]{record});
-        Ndef ndef = Ndef.get(tag);
+        IsoDep isoDep = IsoDep.get(tag);
+      if (isoDep != null) {
+        result.put("isoDep", true);
+        result.put("maxTransceiveLength", isoDep.getMaxTransceiveLength());
+        result.put("extendedLengthApduSupported", isoDep.isExtendedLengthApduSupported());
+      }
+
+      Ndef ndef = Ndef.get(tag);
         if (ndef != null) {
           ndef.connect();
           if (!ndef.isWritable()) throw new Exception("Tag terkunci dan tidak dapat ditulis.");
@@ -131,7 +139,9 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
         result.put("records", new JSONArray());
         result.put("diagnostic", formatable != null
           ? "Tag mendukung NDEF tetapi belum diformat. Gunakan Writer untuk memformat dan menulis."
-          : "Tag terdeteksi, tetapi tidak menyediakan antarmuka NDEF. UID dan teknologi tag berhasil diidentifikasi; isi kartu aman/akses-terbatas tidak dapat dibaca melalui NDEF.");
+          : isoDep != null
+            ? "Kartu ISO-DEP terdeteksi. Ini dapat berupa e-KTP atau smartcard aman lainnya. Data identitas e-KTP dilindungi dan tidak tersedia sebagai NDEF; NFC Studio hanya menampilkan UID dan metadata teknis. Pembacaan data kependudukan memerlukan sistem serta otorisasi resmi."
+            : "Tag terdeteksi, tetapi tidak menyediakan antarmuka NDEF. UID dan teknologi tag berhasil diidentifikasi; isi kartu aman/akses-terbatas tidak dapat dibaca melalui NDEF.");
         notifyListeners("tagRead", result);
         return;
       }
