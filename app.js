@@ -3,22 +3,50 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { CARD_CATEGORIES, TECH_INFO } from './card-catalog.js';
 import { analyzeApduLine, analyzeResponse, redactSensitiveHex } from './protocol-lab.js';
 const $ = id => document.getElementById(id);
+let selectedCategory=null;
 function setView(view){document.body.dataset.view=view;document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});}
+function selectCategory(category,mode='read'){
+ selectedCategory=category;
+ const symbol=category.icon||'⌁';
+ if(mode==='read'){
+  $('readerTitle').textContent=category.name+' · Reader';
+  $('readerDescription').textContent=category.note;
+  $('readerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+category.name+'</b><small>Profil pemeriksaan dipilih · tempelkan kartu yang sesuai</small></div>';
+  $('scanVisual').querySelector('b').textContent='Siap memeriksa '+category.name;
+  $('scanVisual').querySelector('small').textContent='Tekan Mulai membaca kartu, lalu tempelkan kartu ke bagian belakang ponsel.';
+  setView('scan');
+  status('readStatus','Profil '+category.name+' aktif. Pemindaian belum dimulai. Tekan tombol untuk memulai.');
+ }else{
+  const allowed=['ndef','dev'].includes(category.id);
+  $('writerProfile').innerHTML='<span class="profile-symbol">'+symbol+'</span><div><b>'+category.name+'</b><small>'+(allowed?'Tag NDEF kompatibel saja · pastikan tag kosong/diizinkan':'Mode tulis tidak tersedia untuk kartu ini. Pilih tag NDEF umum atau kartu uji.')+'</small></div>';
+  $('writeBtn').disabled=!allowed;
+  status('writeStatus',allowed?'Mode tulis NDEF siap. Dekatkan tag kosong/yang kamu miliki.':'Kategori ini tidak mendukung penulisan NDEF generik. Untuk keamanan, penulisan dinonaktifkan.');
+  setView('write');
+ }
+}
+function makeCategoryCard(c,mode){
+ const colors={identity:'#69a9ff',payment:'#f3c66b',transit:'#5bd6ca',access:'#a78bfa',membership:'#f08fb6',ndef:'#65e3b2',industry:'#79b5d9',health:'#ed9a8e',dev:'#a4b2c7'};
+ const card=document.createElement('article');card.className='category-card';card.style.setProperty('--tile',colors[c.id]||'#69e7ca');
+ const top=document.createElement('div');top.className='category-top';
+ const ico=document.createElement('span');ico.className='category-icon';ico.textContent=c.icon;
+ const info=document.createElement('div');const name=document.createElement('div');name.className='category-name';name.textContent=c.name;const count=document.createElement('div');count.className='category-count';count.textContent=c.items.length+' jenis kartu';info.append(name,count);top.append(ico,info);
+ const desc=document.createElement('p');desc.className='category-desc';desc.textContent=c.items.slice(0,3).join(' · ')+(c.items.length>3?' + lainnya':'');
+ const actions=document.createElement('div');actions.className='category-actions';
+ const read=document.createElement('button');read.className='read-action';read.textContent='⌁ Baca kartu';read.addEventListener('click',()=>selectCategory(c,'read'));actions.append(read);
+ if(mode==='writer'){const write=document.createElement('button');write.textContent=['ndef','dev'].includes(c.id)?'✎ Pilih tag':'Tidak untuk ditulis';write.disabled=!['ndef','dev'].includes(c.id);write.addEventListener('click',()=>selectCategory(c,'write'));actions.append(write)}
+ else {const details=document.createElement('button');details.textContent='Detail →';details.addEventListener('click',()=>selectCategory(c,'read'));actions.append(details)}
+ card.append(top,desc,actions);return card;
+}
+function renderCategoryCards(filter=''){
+ const q=filter.toLocaleLowerCase('id');
+ const list=CARD_CATEGORIES.filter(c=>(c.name+' '+c.items.join(' ')+' '+c.note).toLocaleLowerCase('id').includes(q));
+ for(const id of ['catalogList','homeCategoryGrid','writeCategoryGrid']){const root=$(id);if(!root)continue;root.replaceChildren();for(const c of list)root.append(makeCategoryCard(c,id==='writeCategoryGrid'?'writer':'reader'));}
+}
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));
 setView('dashboard');
 
-function renderCatalog(filter=''){
- const root=$('catalogList'); if(!root)return; root.replaceChildren();
- const q=filter.toLocaleLowerCase('id');
- for(const c of CARD_CATEGORIES.filter(x=>(x.name+' '+x.items.join(' ')+' '+x.note).toLocaleLowerCase('id').includes(q))){
-  const card=document.createElement('article');card.className='catalog-item';
-  const h=document.createElement('h4');h.textContent=c.icon+'  '+c.name;
-  const ul=document.createElement('ul');for(const item of c.items){const li=document.createElement('li');li.textContent=item;ul.appendChild(li)}
-  const p=document.createElement('p');p.textContent=c.note;card.append(h,ul,p);root.appendChild(card);
- }
- if(!root.children.length){const p=document.createElement('p');p.className='small';p.textContent='Kategori tidak ditemukan.';root.appendChild(p)}
-}
+function renderCatalog(filter=''){renderCategoryCards(filter);}
 function renderTechCatalog(){const root=$('techCatalog');if(!root)return;root.replaceChildren();for(const t of TECH_INFO){const d=document.createElement('div');d.className='tech-item';const b=document.createElement('b');b.textContent=t.name+' · '+t.standard;const p=document.createElement('span');p.textContent=t.hint;d.append(b,p);root.appendChild(d)}}
 $('catalogSearch')?.addEventListener('input',e=>renderCatalog(e.target.value));
 renderCatalog();renderTechCatalog();
