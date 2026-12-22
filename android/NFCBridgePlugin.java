@@ -2,10 +2,8 @@ package com.nfcstudio.app;
 
 import android.nfc.NfcAdapter;
 import android.nfc.Tag;
-import android.nfc.Ndef;
 import android.nfc.NdefMessage;
 import android.nfc.NdefRecord;
-import android.nfc.NdefFormatable;
 import android.app.Activity;
 import android.util.Base64;
 import android.os.Bundle;
