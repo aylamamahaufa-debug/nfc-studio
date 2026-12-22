@@ -49,6 +49,12 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Install native NFC bridge sources
+        run: |
+          mkdir -p android/app/src/main/java/com/nfcstudio/app
+          cp android/NFCBridgePlugin.java android/app/src/main/java/com/nfcstudio/app/NFCBridgePlugin.java
+          cp android/MainActivity.java android/app/src/main/java/com/nfcstudio/app/MainActivity.java
+
       - name: Add NFC capability declaration
         shell: bash
         run: |
