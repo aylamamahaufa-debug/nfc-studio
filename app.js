@@ -13,7 +13,7 @@ function setupWeb(){const ok='NDEFReader'in window;$('support').textContent=ok?'
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.type;$('payloadLabel').textContent=mode==='url'?'Alamat URL':'Isi teks';$('payload').placeholder=mode==='url'?'https://contoh.com':'Masukkan teks yang ingin ditulis…'}));
 if(Capacitor.isNativePlatform()){
  NativeNFC.addListener('tagRead',event=>{
-   const records=(event.records||[]).map(r=>({type:r.type||'NDEF',value:decodeNativeRecord(r)}));
+   const techs=(event.technologies||[]); const techLabel=techs.map(t=>t==='NfcF'?'NFC-F (FeliCa)':t==='NfcA'?'NFC-A':t==='NfcB'?'NFC-B':t==='NfcV'?'NFC-V':t).join(', ')||'-'; const records=(event.records||[]).map(r=>({type:r.type||'NDEF',value:decodeNativeRecord(r)}));
    showRecords(records);
    const meta=document.createElement('div');meta.className='record';
    const title=document.createElement('b');title.textContent='Informasi tag';
@@ -22,7 +22,7 @@ if(Capacitor.isNativePlatform()){
    meta.append(title,detail);$('readResult').prepend(meta);
    const message=event.diagnostic||'Tag berhasil dipindai.';
    status('readStatus',message+' UID: '+(event.id||'-'),event.ndefSupported?'good':'');
-   log('Inspeksi NFC',(event.id||'-')+' · '+((event.technologies||[]).join(', '))+' · '+message);
+   log('Inspeksi NFC',(event.id||'-')+' · '+techLabel+' · '+message);
    $('scanBtn').disabled=false;$('stopBtn').disabled=true;nativeScan=false;
  });
  NativeNFC.addListener('tagWritten',event=>{status('writeStatus','Berhasil menulis NDEF ke tag NFC.','good');log('Tulis NFC',event.detail||'NDEF berhasil ditulis');$('writeBtn').disabled=false});
