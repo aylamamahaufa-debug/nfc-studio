@@ -59,6 +59,7 @@ jobs:
             mkdir -p "android/app/src/main/res/mipmap-$1"
             convert icon.jpg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher.png"
             convert icon.jpg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher_round.png"
+            convert icon.jpg -resize "$2x$2" "android/app/src/main/res/mipmap-$1/ic_launcher_foreground.png"
           done
 
 
