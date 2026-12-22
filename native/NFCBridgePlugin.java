@@ -165,6 +165,7 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
             ? "Kartu ISO-DEP terdeteksi. Ini dapat berupa e-KTP atau smartcard aman lainnya. Data identitas e-KTP dilindungi dan tidak tersedia sebagai NDEF; NFC Studio hanya menampilkan UID dan metadata teknis. Pembacaan data kependudukan memerlukan sistem serta otorisasi resmi."
             : "Tag terdeteksi, tetapi tidak menyediakan antarmuka NDEF. UID dan teknologi tag berhasil diidentifikasi; isi kartu aman/akses-terbatas tidak dapat dibaca melalui NDEF.");
         notifyListeners("tagRead", result);
+        getActivity().runOnUiThread(() -> { try { adapter.disableReaderMode(getActivity()); } catch (Exception ignored) {} });
         return;
       }
 
@@ -198,6 +199,7 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
       result.put("records", records);
       result.put("diagnostic", message == null ? "Tag NDEF kosong. Tag siap ditulisi jika writable." : "Tag NDEF berhasil dibaca.");
       notifyListeners("tagRead", result);
+      getActivity().runOnUiThread(() -> { try { adapter.disableReaderMode(getActivity()); } catch (Exception ignored) {} });
     } catch (Exception e) {
       pendingType = null;
       pendingText = null;
