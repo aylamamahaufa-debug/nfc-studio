@@ -78,26 +78,36 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
           ? NdefRecord.createUri(pendingText)
           : NdefRecord.createTextRecord("en", pendingText);
         NdefMessage message = new NdefMessage(new NdefRecord[]{record});
-        Ndef ndef = Ndef.get(tag);
-        if (ndef != null) {
-          ndef.connect(); ndef.writeNdefMessage(message); ndef.close();
-        } else {
-          NdefFormatable formatable = NdefFormatable.get(tag);
-          if (formatable == null) throw new Exception("Tag tidak mendukung NDEF.");
-          formatable.connect(); formatable.format(message); formatable.close();
-        }
-        pendingType = null; pendingText = null;
-        try { adapter.disableReaderMode(getActivity()); } catch (Exception ignored) {}
-        JSObject result = new JSObject(); result.put("detail", "NDEF berhasil ditulis ke tag " + id);
-        notifyListeners("tagWritten", result);
+        JSObject result = new JSObject();
+      result.put("id", id);
+      JSONArray techs = new JSONArray();
+      for (String tech : tag.getTechList()) {
+        String simple = tech.substring(tech.lastIndexOf('.') + 1);
+        techs.put(simple);
+      }
+      result.put("technologies", techs);
+
+      Ndef ndef = Ndef.get(tag);
+      if (ndef == null) {
+        NdefFormatable formatable = NdefFormatable.get(tag);
+        result.put("ndefSupported", false);
+        result.put("formatable", formatable != null);
+        result.put("records", new JSONArray());
+        result.put("diagnostic", formatable != null
+          ? "Tag mendukung NDEF tetapi belum diformat. Gunakan Writer untuk memformat dan menulis."
+          : "Tag terdeteksi, tetapi bukan tag NDEF yang dapat dibaca oleh NFC Studio. UID dan teknologi tag berhasil diidentifikasi.");
+        notifyListeners("tagRead", result);
         return;
       }
-      Ndef ndef = Ndef.get(tag);
-      if (ndef == null) throw new Exception("Tag terdeteksi, tetapi tidak mendukung NDEF.");
+
       ndef.connect();
+      result.put("ndefSupported", true);
+      result.put("type", ndef.getType());
+      result.put("maxSize", ndef.getMaxSize());
+      result.put("writable", ndef.isWritable());
       NdefMessage message = ndef.getNdefMessage();
       ndef.close();
-      JSObject result = new JSObject(); result.put("id", id);
+
       JSONArray records = new JSONArray();
       if (message != null) for (NdefRecord record : message.getRecords()) {
         JSONObject item = new JSONObject();
@@ -109,13 +119,14 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
           if (payload.length > langLength + 1) item.put("text", new String(payload, langLength + 1, payload.length - langLength - 1, Charset.forName("UTF-8")));
         } else if (record.getTnf() == NdefRecord.TNF_WELL_KNOWN && java.util.Arrays.equals(record.getType(), NdefRecord.RTD_URI)) {
           String[] prefixes = {"","http://www.","https://www.","http://","https://"};
-          int p = payload.length > 0 ? payload[0] & 0xff : 0;
+          int prefix = payload.length > 0 ? payload[0] & 0xff : 0;
           String suffix = payload.length > 1 ? new String(payload,1,payload.length-1,Charset.forName("UTF-8")) : "";
-          item.put("url", (p < prefixes.length ? prefixes[p] : "") + suffix);
+          item.put("url", (prefix < prefixes.length ? prefixes[prefix] : "") + suffix);
         }
         records.put(item);
       }
       result.put("records", records);
+      result.put("diagnostic", message == null ? "Tag NDEF kosong. Tag siap ditulisi jika writable." : "Tag NDEF berhasil dibaca.");
       notifyListeners("tagRead", result);
     } catch (Exception e) {
       JSObject error = new JSObject(); error.put("message", e.getMessage() == null ? "Operasi NFC gagal." : e.getMessage());
