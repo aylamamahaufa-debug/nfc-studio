@@ -133,7 +133,6 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
       NfcV nfcV = NfcV.get(tag);
       if (nfcV != null) {
         result.put("dsfId", String.format(Locale.US, "%02X", nfcV.getDsfId() & 0xFF));
-        result.put("afi", String.format(Locale.US, "%02X", nfcV.getAfi() & 0xFF));
         result.put("nfcVMaxTransceiveLength", nfcV.getMaxTransceiveLength());
       }
       JSONArray techs = new JSONArray();
