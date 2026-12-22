@@ -14,6 +14,17 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 if(Capacitor.isNativePlatform()){
  NativeNFC.addListener('tagRead',event=>{
    const techs=(event.technologies||[]); const techLabel=techs.map(t=>t==='NfcF'?'NFC-F (FeliCa)':t==='NfcA'?'NFC-A':t==='NfcB'?'NFC-B':t==='NfcV'?'NFC-V':t==='MifareClassic'?'MIFARE Classic':t==='NdefFormatable'?'NDEF Formatable':t).join(', ')||'-'; const records=(event.records||[]).map(r=>({type:r.type||'NDEF',value:decodeNativeRecord(r)}));
+   const ekkt=document.getElementById('ekktStatus');
+   const emoney=document.getElementById('emoneyStatus');
+   if(ekkt){
+     ekkt.textContent=event.isoDep
+       ? 'ISO-DEP terdeteksi. Ini hanya identifikasi teknologi, bukan verifikasi e-KTP. Data identitas belum dibaca; integrasi resmi dan autentikasi berwenang diperlukan.'
+       : 'Kartu ini tidak terdeteksi sebagai ISO-DEP. Tidak ada data e-KTP yang dibaca.';
+     ekkt.className='status '+(event.isoDep?'good':'');
+   }
+   if(emoney){
+     emoney.textContent='Kartu terdeteksi: '+(event.id||'-')+'. Teknologi: '+techLabel+'. Saldo tidak dibaca; perlu integrasi resmi penerbit.';
+   }
    showRecords(records);
    const meta=document.createElement('div');meta.className='record';
    const title=document.createElement('b');title.textContent='Informasi tag';
