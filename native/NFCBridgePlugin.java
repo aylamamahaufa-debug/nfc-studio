@@ -28,7 +28,9 @@ public class NFCBridgePlugin extends Plugin implements NfcAdapter.ReaderCallback
     JSObject ret = new JSObject();
     boolean has = adapter != null;
     boolean enabled = has && adapter.isEnabled();
-    ret.put("available", enabled);
+    ret.put("available", has);
+    ret.put("adapterEnabled", enabled);
+    ret.put("adapterState", has ? adapter.getAdapterState() : -1);
     ret.put("supported", has);
     ret.put("enabled", enabled);
     ret.put("message", !has ? "Perangkat tidak memiliki NFC." : (!enabled ? "Aktifkan NFC pada Pengaturan Android." : "NFC siap digunakan."));
